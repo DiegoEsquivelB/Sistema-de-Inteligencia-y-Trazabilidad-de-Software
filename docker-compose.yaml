@@ -1,0 +1,24 @@
+services:
+  rag-app:
+    build: .
+    container_name: sistema-rag-software
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      VECTORDB_DIR: /app/vectordb
+      DATA_DIR: /app/data
+      PDF_DIR: /app/data/pdf
+      EXCEL_DIR: /app/data/excel
+      DRAWIO_DIR: /app/data/drawio
+      MERMAID_DIR: /app/data/mermaid
+      REPOS_DIR: /app/data/repos
+      LOCAL_REPOS: /app/data/repos/banco,/app/data/repos/inventario,/app/data/repos/tareas,/app/data/repos/contactos,/app/data/repos/tienda
+      OLLAMA_HOST: http://host.docker.internal:11434
+    volumes:
+      - ./data:/app/data
+      - ./vectordb:/app/vectordb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

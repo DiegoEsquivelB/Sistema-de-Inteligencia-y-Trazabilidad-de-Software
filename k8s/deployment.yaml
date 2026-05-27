@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sistema-rag-software
+  labels:
+    app: sistema-rag-software
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sistema-rag-software
+  template:
+    metadata:
+      labels:
+        app: sistema-rag-software
+    spec:
+      containers:
+        - name: rag-app
+          image: sistema-rag-software:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8501
+          env:
+            - name: LLM_MODEL
+              value: "mistral"
+            - name: EMBEDDING_MODEL
+              value: "nomic-embed-text"
+            - name: VECTORDB_DIR
+              value: "/app/vectordb"
+            - name: DATA_DIR
+              value: "/app/data"
+            - name: OLLAMA_HOST
+              value: "http://ollama:11434"
+          volumeMounts:
+            - name: data-volume
+              mountPath: /app/data
+            - name: vectordb-volume
+              mountPath: /app/vectordb
+      volumes:
+        - name: data-volume
+          hostPath:
+            path: /data/sistema-rag/data
+            type: DirectoryOrCreate
+        - name: vectordb-volume
+          hostPath:
+            path: /data/sistema-rag/vectordb
+            type: DirectoryOrCreate

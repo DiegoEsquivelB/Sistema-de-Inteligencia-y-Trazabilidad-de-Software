@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-05-25T10:00:00.000Z" agent="5.0" version="15.0.0" type="device">
+  <diagram id="flujo-datos" name="Flujo de Datos">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="2" value="1. Pregunta del Usuario" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6E6;" vertex="1" parent="1">
+          <mxGeometry x="50" y="50" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="3" value="2. Tokenizar y Embeddings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F3FF;" vertex="1" parent="1">
+          <mxGeometry x="250" y="50" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="4" value="3. Buscar en Vector Store" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6FFE6;" vertex="1" parent="1">
+          <mxGeometry x="450" y="50" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="5" value="4. Documentos Relevantes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFE6;" vertex="1" parent="1">
+          <mxGeometry x="650" y="50" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="6" value="5. Prompts + Contexto" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0E6FF;" vertex="1" parent="1">
+          <mxGeometry x="50" y="150" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="7" value="6. Ollama (LLM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6F0;" vertex="1" parent="1">
+          <mxGeometry x="250" y="150" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="8" value="7. Generar Respuesta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F0FF;" vertex="1" parent="1">
+          <mxGeometry x="450" y="150" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="9" value="8. Mostrar Resultado" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBCD;" vertex="1" parent="1">
+          <mxGeometry x="650" y="150" width="150" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Conectores -->
+        <mxCell id="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="2" target="3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="7" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;" edge="1" parent="1" source="8" target="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

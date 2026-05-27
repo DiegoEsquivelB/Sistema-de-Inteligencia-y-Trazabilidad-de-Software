@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-05-25T10:00:00.000Z" agent="5.0" version="15.0.0" type="device">
+  <diagram id="arquitectura-sistema" name="Arquitectura del Sistema">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="2" value="Frontend Streamlit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;" vertex="1" parent="1">
+          <mxGeometry x="50" y="50" width="200" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="3" value="Backend RAG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D4E6F1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="150" width="200" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="4" value="Vector Store (Chroma)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5F4E6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="150" width="200" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="5" value="Ollama (LLM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FADBD8;" vertex="1" parent="1">
+          <mxGeometry x="550" y="150" width="200" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="6" value="Ingestores de Datos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCF3CF;" vertex="1" parent="1">
+          <mxGeometry x="50" y="270" width="200" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="7" value="PDFs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9E79F;" vertex="1" parent="1">
+          <mxGeometry x="300" y="270" width="100" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="8" value="Excel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9E79F;" vertex="1" parent="1">
+          <mxGeometry x="420" y="270" width="100" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="9" value="Código (Git)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9E79F;" vertex="1" parent="1">
+          <mxGeometry x="540" y="270" width="100" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="10" value="Diagramas (Draw.io)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F9E79F;" vertex="1" parent="1">
+          <mxGeometry x="660" y="270" width="100" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Conectores -->
+        <mxCell id="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="2" target="3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="3" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="6" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
