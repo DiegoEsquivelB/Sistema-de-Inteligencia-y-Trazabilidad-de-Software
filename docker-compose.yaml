@@ -15,7 +15,12 @@ services:
       MERMAID_DIR: /app/data/mermaid
       REPOS_DIR: /app/data/repos
       LOCAL_REPOS: /app/data/repos/banco,/app/data/repos/inventario,/app/data/repos/tareas,/app/data/repos/contactos,/app/data/repos/tienda
+      HF_HOME: /app/.cache/huggingface
     volumes:
       - ./data:/app/data
       - ./vectordb:/app/vectordb
+      - hf-cache:/app/.cache/huggingface
     restart: unless-stopped
+
+volumes:
+  hf-cache:

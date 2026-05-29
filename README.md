@@ -31,6 +31,8 @@ El sistema prioriza la informacion indexada localmente y cita las fuentes utiliz
 - openpyxl y pandas para archivos Excel
 - pypdf para documentos PDF
 - XML parser para diagramas Draw.io
+- SpeechRecognition para voz a texto opcional
+- gTTS para texto a voz opcional
 - Docker y Kubernetes para infraestructura de despliegue
 
 ## Estructura del Proyecto
@@ -150,6 +152,38 @@ python main.py
 
 Al iniciar, el sistema construye o carga el indice vectorial con los documentos disponibles. Si es la primera ejecucion con el modelo de embeddings actual, la descarga inicial puede tardar unos minutos.
 
+## Funciones de Voz Opcionales
+
+La interfaz Streamlit integra los controles de voz junto al campo de pregunta para que el flujo sea directo: escribir, usar microfono o enviar.
+
+### Voz a texto (STT)
+
+La entrada de voz se implemento con `SpeechRecognition`.
+
+Flujo:
+
+1. El usuario abre el control `Mic` junto al boton `Enviar`.
+2. Graba una pregunta o sube un archivo de audio.
+3. La funcion `transcribe_audio()` lee el audio.
+4. `SpeechRecognition` transcribe el audio a texto en espanol.
+5. El texto transcrito se agrega al historial como pregunta del usuario.
+6. El sistema RAG procesa esa pregunta igual que si hubiera sido escrita manualmente.
+
+En versiones recientes de Streamlit se usa `st.audio_input()` para grabar desde el navegador. Si esa funcion no esta disponible, la interfaz permite subir archivos `wav`, `aiff`, `aif` o `flac`.
+
+### Texto a voz (TTS)
+
+La lectura de respuestas se implemento con `gTTS`.
+
+Flujo:
+
+1. El usuario activa `Leer respuesta` debajo del campo de pregunta.
+2. Cuando el asistente genera una respuesta, la funcion `synthesize_speech()` convierte el texto a audio MP3.
+3. Streamlit muestra un reproductor con `st.audio()`.
+4. El usuario puede reproducir la respuesta generada.
+
+Estas funciones son opcionales. Si `SpeechRecognition` o `gTTS` no estan instalados, el chat escrito sigue funcionando y la interfaz muestra un aviso.
+
 ## Reconstruccion del Indice
 
 Si se agregan nuevos documentos o repositorios, reconstruir el indice desde la aplicacion o ejecutando:
@@ -263,3 +297,14 @@ http://localhost:8501
 - Las respuestas deben considerarse validas solamente cuando citan fuentes existentes.
 - Groq requiere conexion a internet y una API key valida para generar respuestas.
 - Los embeddings se ejecutan localmente con Hugging Face Sentence Transformers.
+
+## Para correr con Docker Compose:
+
+cd "C:\Users\Diego Esquivel\Desktop\Proyecto FINAL IA"
+docker compose up --build
+Luego abre:
+
+http://localhost:8501
+Asegúrate de tener .env con:
+
+GROQ_API_KEY=tu_api_key_real

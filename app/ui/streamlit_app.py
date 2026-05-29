@@ -1,12 +1,23 @@
 import streamlit as st
 import sys
 import os
+from io import BytesIO
 
 # Agregar el directorio raíz al path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from app.rag.build_index import build_index
 from app.rag.query_engine import ask_question
+
+try:
+    import speech_recognition as sr
+except ImportError:
+    sr = None
+
+try:
+    from gtts import gTTS
+except ImportError:
+    gTTS = None
 
 # Configuración de la página
 st.set_page_config(
@@ -16,7 +27,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Estilos CSS tipo ChatGPT
+
 st.markdown("""
 <style>
     * {
@@ -231,16 +242,42 @@ st.markdown("""
         background-color: #0d8e6d;
         color: white;
         border: none;
-        border-radius: 50%;
-        width: 36px;
-        height: 36px;
-        padding: 0 !important;
-        font-size: 1.2em;
+        border-radius: 12px;
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 12px !important;
+        font-size: 0.9em;
+        font-weight: 600;
         transition: all 0.2s;
     }
     
     .stButton > button:hover {
         background-color: #0a6b54;
+    }
+
+    [data-testid="stPopoverBody"] .stButton > button {
+        border-radius: 8px;
+        width: 100%;
+        height: auto;
+        min-height: 38px;
+        padding: 8px 12px !important;
+        font-size: 0.9em;
+    }
+
+    [data-testid="stPopoverBody"] {
+        min-width: 280px;
+    }
+
+    [data-testid="stPopoverBody"] label,
+    [data-testid="stPopoverBody"] p {
+        color: #0d0d0d !important;
+    }
+
+    .voice-hint {
+        color: #565869;
+        font-size: 0.78em;
+        line-height: 1.35;
+        margin-bottom: 8px;
     }
     
     .loading-tex00000
@@ -300,7 +337,7 @@ st.markdown("""
 # Header
 st.markdown("""
 <div class="header-chat">
-    <h1>🤖 SITS</h1>
+    <h1>PROYECTO IA</h1>
     <p>Sistema de Inteligencia y Trazabilidad de Software</p>
 </div>
 """, unsafe_allow_html=True)
@@ -312,6 +349,31 @@ if "vectorstore" not in st.session_state:
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
+
+
+def transcribe_audio(audio_file):
+    if sr is None:
+        raise RuntimeError("SpeechRecognition no esta instalado.")
+
+    recognizer = sr.Recognizer()
+    audio_file.seek(0)
+    with sr.AudioFile(audio_file) as source:
+        audio = recognizer.record(source)
+
+    return recognizer.recognize_google(audio, language="es-GT")
+
+
+@st.cache_data(show_spinner=False)
+def synthesize_speech(text):
+    if gTTS is None:
+        return None
+
+    clean_text = str(text).replace("[", "").replace("]", "")
+    clean_text = clean_text[:1200]
+    audio_buffer = BytesIO()
+    gTTS(text=clean_text, lang="es").write_to_fp(audio_buffer)
+    audio_buffer.seek(0)
+    return audio_buffer.read()
 
 
 def format_source_name(metadata):
@@ -368,6 +430,7 @@ def format_source_name(metadata):
 
     return source_name
 
+
 # Contenedor de mensajes
 st.markdown('<div class="messages-container">', unsafe_allow_html=True)
 
@@ -397,6 +460,14 @@ for message in st.session_state.chat_history:
                 <div class="bot-bubble">{formatted_answer}</div>
             </div>
         ''', unsafe_allow_html=True)
+
+        if st.session_state.get("enable_tts") and gTTS is not None:
+            try:
+                audio_bytes = synthesize_speech(answer_text)
+                if audio_bytes:
+                    st.audio(audio_bytes, format="audio/mp3")
+            except Exception as e:
+                st.caption(f"No se pudo generar audio: {e}")
         
         # Si hay fuentes, mostrarlas
         if "sources" in message:
@@ -423,7 +494,62 @@ st.markdown('</div>', unsafe_allow_html=True)
 # Input area
 st.markdown('<div class="input-container">', unsafe_allow_html=True)
 
-with st.form(key="question_form", clear_on_submit=True):
+if st.session_state.get("clear_question_input"):
+    st.session_state["question_input"] = ""
+    st.session_state["clear_question_input"] = False
+
+col1, col2, col3 = st.columns([16, 2, 2], vertical_alignment="bottom")
+
+with col1:
+    question = st.text_input(
+        "Escribe tu pregunta...",
+        placeholder="Que deseas saber?",
+        label_visibility="collapsed",
+        key="question_input",
+    )
+
+with col2:
+    if sr is None:
+        st.button("🗣️", disabled=True, use_container_width=True, help="Instala SpeechRecognition para usar voz a texto.")
+    else:
+        with st.popover("🗣️", use_container_width=True):
+            st.markdown('<div class="voice-hint">Graba una pregunta o sube un audio. Luego se transcribe y se envia al chat.</div>', unsafe_allow_html=True)
+            if hasattr(st, "audio_input"):
+                voice_audio = st.audio_input("Grabar pregunta", label_visibility="collapsed")
+            else:
+                voice_audio = st.file_uploader("Subir audio", type=["wav", "aiff", "aif", "flac"], label_visibility="collapsed")
+
+            if st.button("Transcribir y enviar", use_container_width=True):
+                if voice_audio is None:
+                    st.warning("Graba o sube un audio primero.")
+                else:
+                    try:
+                        transcribed_question = transcribe_audio(voice_audio).strip()
+                        if transcribed_question:
+                            st.session_state.chat_history.append({
+                                "role": "user",
+                                "content": transcribed_question,
+                            })
+                            st.rerun()
+                        else:
+                            st.warning("No se detecto texto en el audio.")
+                    except Exception as e:
+                        st.error(f"No se pudo transcribir el audio: {e}")
+
+with col3:
+    send_button = st.button("➤", use_container_width=True)
+
+tts_col, help_col = st.columns([4, 12])
+with tts_col:
+    st.session_state.enable_tts = st.toggle(
+        "Leer respuesta",
+        value=st.session_state.get("enable_tts", False),
+    )
+with help_col:
+    if st.session_state.enable_tts and gTTS is None:
+        st.caption("Instala gTTS para escuchar respuestas.")
+
+if False:
     col1, col2 = st.columns([20, 1])
     
     with col1:
@@ -445,6 +571,7 @@ if send_button and question:
         "role": "user",
         "content": question
     })
+    st.session_state["clear_question_input"] = True
     
     # Mostrar pregunta inmediatamente
     st.rerun()

@@ -31,6 +31,22 @@ spec:
               value: "/app/vectordb"
             - name: DATA_DIR
               value: "/app/data"
+            - name: PDF_DIR
+              value: "/app/data/pdf"
+            - name: EXCEL_DIR
+              value: "/app/data/excel"
+            - name: DRAWIO_DIR
+              value: "/app/data/drawio"
+            - name: MERMAID_DIR
+              value: "/app/data/mermaid"
+            - name: REPOS_DIR
+              value: "/app/data/repos"
+            - name: LOCAL_REPOS
+              value: "/app/data/repos/banco,/app/data/repos/inventario,/app/data/repos/tareas,/app/data/repos/contactos,/app/data/repos/tienda"
+            - name: REMOTE_REPOS
+              value: "https://github.com/DiegoEsquivelB/API-CanchesTechnology"
+            - name: HF_HOME
+              value: "/app/.cache/huggingface"
             - name: GROQ_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -41,6 +57,8 @@ spec:
               mountPath: /app/data
             - name: vectordb-volume
               mountPath: /app/vectordb
+            - name: hf-cache-volume
+              mountPath: /app/.cache/huggingface
       volumes:
         - name: data-volume
           hostPath:
@@ -49,4 +67,8 @@ spec:
         - name: vectordb-volume
           hostPath:
             path: /data/sistema-rag/vectordb
+            type: DirectoryOrCreate
+        - name: hf-cache-volume
+          hostPath:
+            path: /data/sistema-rag/huggingface-cache
             type: DirectoryOrCreate

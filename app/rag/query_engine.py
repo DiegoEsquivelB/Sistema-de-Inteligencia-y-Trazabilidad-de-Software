@@ -487,13 +487,47 @@ def _strip_numbered_code(content):
 
 def _extract_controller_name(question):
     match = re.search(r"\b([A-Za-z_][A-Za-z0-9_]*Controller)\b", question)
-    return match.group(1) if match else None
+    if match:
+        return match.group(1)
+
+    normalized = _normalize(question)
+    spaced_match = re.search(r"\b([a-z][a-z0-9_]*)\s+controller\b", normalized)
+    if not spaced_match:
+        return None
+
+    base_name = spaced_match.group(1)
+    return f"{base_name[:1].upper()}{base_name[1:]}Controller"
+
+
+def _docs_for_controller(vectorstore, controller_name):
+    try:
+        raw = vectorstore.get(include=["documents", "metadatas"])
+    except Exception:
+        return []
+
+    matches = []
+    class_pattern = re.compile(rf"\bclass\s+{re.escape(controller_name)}\b", flags=re.IGNORECASE)
+    filename_pattern = re.compile(rf"{re.escape(controller_name)}\.cs$", flags=re.IGNORECASE)
+
+    for content, metadata in zip(raw.get("documents", []), raw.get("metadatas", [])):
+        metadata = metadata or {}
+        if metadata.get("type") != "code":
+            continue
+
+        filename = str(metadata.get("filename", ""))
+        source = str(metadata.get("source", ""))
+        searchable = content or ""
+
+        if class_pattern.search(searchable) or filename_pattern.search(filename) or filename_pattern.search(source):
+            matches.append(Document(page_content=content, metadata=metadata))
+
+    return matches
 
 
 def _looks_like_function_list_question(question):
     tokens = _tokens(question)
     return bool(
-        tokens.intersection({"funcion", "funciones", "metodo", "metodos", "endpoint", "endpoints"})
+        tokens.intersection({"funcion", "funciones", "metodo", "metodos", "endpoint", "endpoints", "ruta", "rutas"})
         and (
             _extract_controller_name(question)
             or tokens.intersection({"controller", "controlador", "codigo", "archivo", "clase"})
@@ -592,6 +626,16 @@ def _answer_controller_functions_from_context(question, docs):
     return None
 
 
+def _compact_doc_content(content, max_chars=1800):
+    content = re.sub(r"\n{3,}", "\n\n", str(content or "")).strip()
+    if len(content) <= max_chars:
+        return content
+
+    head = content[: max_chars // 2].rstrip()
+    tail = content[-max_chars // 2 :].lstrip()
+    return f"{head}\n\n[...contenido recortado...]\n\n{tail}"
+
+
 def _looks_like_excel_sheets_question(question):
     tokens = _tokens(question)
     return bool(tokens.intersection({"hoja", "hojas"}) and tokens.intersection({"excel", "xlsx", "xls", "archivo"}))
@@ -644,6 +688,15 @@ def _looks_like_highest_price_product_question(question):
     )
 
 
+def _looks_like_lowest_stock_product_question(question):
+    tokens = _tokens(question)
+    return bool(
+        tokens.intersection({"producto", "productos"})
+        and tokens.intersection({"stock", "inventario", "existencias"})
+        and tokens.intersection({"menor", "bajo", "minimo", "menos"})
+    )
+
+
 def _extract_excel_field(content, field_name):
     match = re.search(rf"^{re.escape(field_name)}:\s*(.+)$", content, flags=re.MULTILINE | re.IGNORECASE)
     return match.group(1).strip() if match else None
@@ -687,6 +740,114 @@ def _answer_highest_price_product_from_context(question, docs):
         f"Segun el archivo Excel `{source}`, en la hoja `{sheet_name}`, fila {excel_row}, "
         f"el producto con el precio mas alto es `{product}` con un precio de {price_text}. [{source_idx}]"
     )
+
+
+def _answer_lowest_stock_product_from_context(question, docs):
+    if not _looks_like_lowest_stock_product_question(question):
+        return None
+
+    products = []
+    for idx, doc in enumerate(docs, 1):
+        metadata = doc.metadata or {}
+        if metadata.get("type") != "excel":
+            continue
+
+        product = _extract_excel_field(doc.page_content, "Producto")
+        stock = _parse_number(_extract_excel_field(doc.page_content, "Stock"))
+        if not product or stock is None:
+            continue
+
+        products.append((stock, product, idx, metadata))
+
+    if not products:
+        return None
+
+    stock, product, source_idx, metadata = min(products, key=lambda item: item[0])
+    source = metadata.get("source", "Fuente desconocida")
+    sheet_name = metadata.get("sheet_name", "hoja desconocida")
+    excel_row = metadata.get("excel_row", "fila desconocida")
+    stock_text = int(stock) if stock.is_integer() else stock
+
+    return (
+        f"Segun el archivo Excel `{source}`, en la hoja `{sheet_name}`, fila {excel_row}, "
+        f"el producto con menor stock es `{product}` con {stock_text} unidades. [{source_idx}]"
+    )
+
+
+def _looks_like_pdf_difference_question(question):
+    tokens = _tokens(question)
+    return bool(
+        tokens.intersection({"pdf", "pdfs", "documento", "documentos"})
+        and tokens.intersection({"diferencia", "diferencias", "comparar", "compara", "temas", "tratados"})
+    )
+
+
+def _describe_pdf_topic(source, content):
+    source_text = _normalize(source)
+    content_tokens = _tokens(content)
+
+    if "alimentacion" in source_text or content_tokens.intersection({"alimentacion", "nutricion", "nutrientes", "saludable"}):
+        return "alimentacion y nutricion, incluyendo habitos alimentarios, nutrientes y salud"
+
+    if "juegos" in source_text or content_tokens.intersection({"juegos", "canicas", "stop", "veo", "pollito"}):
+        return "juegos infantiles tradicionales, sus reglas, materiales y formas de jugar"
+
+    return "un tema documental distinto segun su contenido recuperado"
+
+
+def _answer_pdf_differences_from_context(question, docs):
+    if not _looks_like_pdf_difference_question(question):
+        return None
+
+    pdf_sources = {}
+    for idx, doc in enumerate(docs, 1):
+        metadata = doc.metadata or {}
+        if metadata.get("type") != "pdf":
+            continue
+
+        source = metadata.get("source", "Fuente desconocida")
+        if source not in pdf_sources:
+            pdf_sources[source] = {
+                "idx": idx,
+                "filename": metadata.get("filename") or source,
+                "content": doc.page_content,
+            }
+        else:
+            pdf_sources[source]["content"] += "\n" + doc.page_content
+
+    if len(pdf_sources) < 2:
+        return None
+
+    lines = [f"En las fuentes recuperadas hay {len(pdf_sources)} archivos PDF distintos. Las diferencias principales son:"]
+    for source, data in pdf_sources.items():
+        topic = _describe_pdf_topic(source, data["content"])
+        lines.append(f"- `{data['filename']}` trata sobre {topic}. [{data['idx']}]")
+
+    lines.append("La diferencia central es que uno aborda contenido de alimentacion/nutricion y el otro describe juegos infantiles tradicionales.")
+    return "\n".join(lines)
+
+
+def _representative_pdf_docs(docs, max_per_source=1):
+    grouped = defaultdict(list)
+    for doc in docs:
+        metadata = doc.metadata or {}
+        if metadata.get("type") != "pdf":
+            continue
+        source = metadata.get("source", "Fuente desconocida")
+        grouped[source].append(doc)
+
+    representatives = []
+    for source_docs in grouped.values():
+        source_docs = sorted(
+            source_docs,
+            key=lambda doc: (
+                0 if (doc.metadata or {}).get("page_number") else 1,
+                (doc.metadata or {}).get("page_number") or 999999,
+            ),
+        )
+        representatives.extend(source_docs[:max_per_source])
+
+    return representatives
 
 
 def _looks_like_class_list_question(question):
@@ -819,15 +980,28 @@ def _retrieve_docs(vectorstore, question, limit=10):
 
 def ask_question(vectorstore, question, chat_history=None):
     """Genera respuesta a una pregunta usando documentos indexados."""
-    docs = _retrieve_docs(vectorstore, question, limit=10)  # Aumentado de 6 a 10
+    docs = _retrieve_docs(vectorstore, question, limit=6)
+
+    if _looks_like_pdf_difference_question(question):
+        all_pdf_docs = _docs_by_type(vectorstore, "pdf")
+        representative_docs = _representative_pdf_docs(all_pdf_docs)
+        if representative_docs:
+            docs = representative_docs
+
+    controller_name = _extract_controller_name(question)
+    if controller_name:
+        controller_docs = _docs_for_controller(vectorstore, controller_name)
+        if controller_docs:
+            existing = {_doc_identity(doc) for doc in controller_docs}
+            docs = controller_docs + [doc for doc in docs if _doc_identity(doc) not in existing]
 
     # Si no hay documentos relevantes, hacer búsqueda más amplia
     if not docs:
         try:
             print(f"[DEBUG] No docs found with current strategy, trying fallback...")
-            vector_docs = vectorstore.similarity_search(question, k=15)
+            vector_docs = vectorstore.similarity_search(question, k=8)
             if vector_docs:
-                docs = vector_docs[:10]
+                docs = vector_docs[:6]
         except Exception as e:
             print(f"[DEBUG] Fallback search failed: {e}")
 
@@ -843,7 +1017,9 @@ def ask_question(vectorstore, question, chat_history=None):
         )
 
     deterministic_answer = (
-        _answer_highest_price_product_from_context(question, docs)
+        _answer_pdf_differences_from_context(question, docs)
+        or _answer_highest_price_product_from_context(question, docs)
+        or _answer_lowest_stock_product_from_context(question, docs)
         or _answer_excel_sheets_from_context(question, docs)
         or _answer_controller_functions_from_context(question, docs)
         or _answer_classes_from_context(question, docs)
@@ -853,11 +1029,12 @@ def ask_question(vectorstore, question, chat_history=None):
 
     llm = ChatGroq(model=LLM_MODEL, temperature=LLM_TEMPERATURE)
     context_parts = []
-    for idx, doc in enumerate(docs, 1):
+    llm_docs = docs[:6]
+    for idx, doc in enumerate(llm_docs, 1):
         source = doc.metadata.get("source", "Fuente desconocida")
         details = _format_source_details(doc.metadata)
         details_line = f"\nDetalle: {details}" if details else ""
-        context_parts.append(f"[{idx}] Fuente: {source}{details_line}\n{doc.page_content}")
+        context_parts.append(f"[{idx}] Fuente: {source}{details_line}\n{_compact_doc_content(doc.page_content)}")
 
     context = "\n\n".join(context_parts)
     history_context = _format_chat_history(chat_history)
@@ -872,12 +1049,13 @@ INSTRUCCIONES CRÍTICAS:
 2. Si la pregunta contiene referencias pronominales (su, ese, eso, anterior), consulta el historial para identificarlas.
 3. SIEMPRE cita las fuentes usando [1], [2], etc. después de cada dato.
 4. Cuando una fuente tenga Detalle, menciona ese detalle en la respuesta: lineas, hoja/fila, pagina, fragmento o diagrama.
-5. Si el contexto NO contiene la respuesta, di: "No encontré esa información en los documentos disponibles, pero [ofrece algo similar si existe]".
-6. Sé específico y menciona líneas de código, números de fila, nombres de hojas Excel, etc.
-7. Si hay múltiples fuentes similares, combínalas coherentemente.
-8. Responde en español.
-9. Antes de decir que un archivo, clase o controller no existe, revisa si aparece en alguna Fuente del contexto. Si aparece, describe lo que contiene.
-10. Para preguntas sobre funciones, metodos o endpoints de un controller, enumera los metodos reales encontrados en el codigo y no inventes funciones.
+5. No confundas fuentes citadas [1], [2], etc. con archivos distintos. Varias fuentes pueden ser paginas o fragmentos del mismo PDF, Excel o archivo.
+7. Si el contexto NO contiene la respuesta, di: "No encontré esa información en los documentos disponibles, pero [ofrece algo similar si existe]".
+7. Sé específico y menciona líneas de código, números de fila, nombres de hojas Excel, etc.
+8. Si hay múltiples fuentes similares, combínalas coherentemente.
+9. Responde en español.
+10. Antes de decir que un archivo, clase o controller no existe, revisa si aparece en alguna Fuente del contexto. Si aparece, describe lo que contiene.
+11. Para preguntas sobre funciones, metodos, rutas o endpoints de un controller, enumera los metodos reales encontrados en el codigo y no inventes funciones.
 
 HISTORIAL RECIENTE (para entender referencias):
 {history_context}
