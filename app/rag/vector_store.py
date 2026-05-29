@@ -1,14 +1,12 @@
-from langchain_ollama import OllamaEmbeddings
 from langchain_community.vectorstores import Chroma
 
-from app.config import EMBEDDING_MODEL, VECTORDB_DIR
+from app.config import VECTORDB_DIR
+from app.rag.embeddings import create_embeddings
 
 
 def create_vector_store(chunks):
 
-    embeddings = OllamaEmbeddings(
-        model=EMBEDDING_MODEL
-    )
+    embeddings = create_embeddings()
 
     vectorstore = Chroma.from_documents(
         documents=chunks,

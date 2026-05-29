@@ -1,7 +1,27 @@
 import os
 
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+
+MARKDOWN_CHUNK_LINES = 45
+MARKDOWN_CHUNK_OVERLAP = 8
+
+
+def _line_chunks(lines, chunk_size=MARKDOWN_CHUNK_LINES, overlap=MARKDOWN_CHUNK_OVERLAP):
+    if not lines:
+        yield 1, 1, []
+        return
+
+    start = 0
+    total = len(lines)
+
+    while start < total:
+        end = min(start + chunk_size, total)
+        yield start + 1, end, lines[start:end]
+
+        if end == total:
+            break
+        start = max(end - overlap, start + 1)
 
 
 def load_markdown(markdown_path):
@@ -14,25 +34,28 @@ def load_markdown(markdown_path):
     with open(markdown_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    base_content = (
-        f"ARCHIVO MARKDOWN: {markdown_path}\n\n"
-        f"{content}"
-    )
+    lines = content.splitlines()
+    total_lines = len(lines)
 
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1200,
-        chunk_overlap=200,
-    )
-
-    chunks = splitter.split_text(base_content)
-    for index, chunk in enumerate(chunks, 1):
+    for index, (start_line, end_line, chunk_lines) in enumerate(_line_chunks(lines), 1):
+        numbered_content = "\n".join(
+            f"{line_number}: {line}"
+            for line_number, line in enumerate(chunk_lines, start_line)
+        )
         documents.append(
             Document(
-                page_content=chunk,
+                page_content=(
+                    f"ARCHIVO MARKDOWN: {markdown_path}\n"
+                    f"LINEAS: {start_line}-{end_line} de {total_lines}\n\n"
+                    f"CONTENIDO CON NUMERO DE LINEA:\n{numbered_content}"
+                ),
                 metadata={
                     "source": markdown_path,
                     "type": "markdown",
                     "chunk": index,
+                    "start_line": start_line,
+                    "end_line": end_line,
+                    "total_lines": total_lines,
                 },
             )
         )

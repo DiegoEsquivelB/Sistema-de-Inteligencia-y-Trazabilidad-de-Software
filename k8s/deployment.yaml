@@ -22,15 +22,20 @@ spec:
             - containerPort: 8501
           env:
             - name: LLM_MODEL
-              value: "mistral"
+              value: "llama-3.1-8b-instant"
+            - name: LLM_TEMPERATURE
+              value: "0"
             - name: EMBEDDING_MODEL
-              value: "nomic-embed-text"
+              value: "sentence-transformers/all-MiniLM-L6-v2"
             - name: VECTORDB_DIR
               value: "/app/vectordb"
             - name: DATA_DIR
               value: "/app/data"
-            - name: OLLAMA_HOST
-              value: "http://ollama:11434"
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: groq-api
+                  key: api-key
           volumeMounts:
             - name: data-volume
               mountPath: /app/data

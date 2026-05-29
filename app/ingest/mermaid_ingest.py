@@ -289,6 +289,8 @@ def load_mermaid_from_file(file_path):
         
         for idx, match in enumerate(matches, 1):
             mermaid_code = match.group(1).strip()
+            start_line = content[:match.start(1)].count("\n") + 1
+            end_line = start_line + mermaid_code.count("\n")
             
             # Parsear el diagrama
             description, diagram_type = parse_mermaid(mermaid_code)
@@ -301,6 +303,8 @@ def load_mermaid_from_file(file_path):
                     "type": "mermaid",
                     "diagram_type": diagram_type,
                     "diagram_number": idx,
+                    "start_line": start_line,
+                    "end_line": end_line,
                     "original_code": mermaid_code
                 }
             )

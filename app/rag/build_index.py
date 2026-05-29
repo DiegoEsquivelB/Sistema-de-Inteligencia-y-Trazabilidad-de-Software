@@ -4,12 +4,10 @@ import shutil
 import time
 
 from langchain_community.vectorstores import Chroma
-from langchain_ollama import OllamaEmbeddings
 
 from app.config import (
     DATA_DIR,
     DRAWIO_DIR,
-    EMBEDDING_MODEL,
     EXCEL_DIR,
     LOCAL_REPOS,
     MERMAID_DIR,
@@ -18,6 +16,7 @@ from app.config import (
     REPOS_DIR,
     VECTORDB_DIR,
 )
+from app.rag.embeddings import create_embeddings
 from app.ingest.drawio_ingest import load_all_drawio
 from app.ingest.excel_ingest import load_all_excel
 from app.ingest.git_ingest import load_repository
@@ -97,7 +96,7 @@ def build_index():
 
     print(f"\nTotal de documentos indexados: {len(all_docs)}")
 
-    embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
+    embeddings = create_embeddings()
 
     _clear_vector_db()
 

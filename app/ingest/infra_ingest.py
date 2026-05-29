@@ -23,6 +23,26 @@ KUBERNETES_HINTS = {
     "spec:",
 }
 
+INFRA_CHUNK_LINES = 80
+INFRA_CHUNK_OVERLAP = 10
+
+
+def _line_chunks(lines, chunk_size=INFRA_CHUNK_LINES, overlap=INFRA_CHUNK_OVERLAP):
+    if not lines:
+        yield 1, 1, []
+        return
+
+    start = 0
+    total = len(lines)
+
+    while start < total:
+        end = min(start + chunk_size, total)
+        yield start + 1, end, lines[start:end]
+
+        if end == total:
+            break
+        start = max(end - overlap, start + 1)
+
 
 def _is_infra_file(file_path):
     filename = os.path.basename(file_path).lower()
@@ -47,24 +67,35 @@ def load_infra_file(file_path):
         content = f.read()
 
     lines = content.splitlines()
-    numbered_content = "\n".join(
-        [f"{idx}: {line}" for idx, line in enumerate(lines, 1)]
-    )
+    total_lines = len(lines)
+    documents = []
 
-    return Document(
-        page_content=(
-            f"ARCHIVO DE INFRAESTRUCTURA: {file_path}\n"
-            f"LINEAS: 1-{len(lines)}\n\n"
-            f"CONTENIDO CON NUMERO DE LINEA:\n{numbered_content}"
-        ),
-        metadata={
-            "source": file_path,
-            "type": "infra",
-            "filename": os.path.basename(file_path),
-            "start_line": 1,
-            "end_line": len(lines),
-        },
-    )
+    for chunk_number, (start_line, end_line, chunk_lines) in enumerate(_line_chunks(lines), 1):
+        numbered_content = "\n".join(
+            f"{line_number}: {line}"
+            for line_number, line in enumerate(chunk_lines, start_line)
+        )
+
+        documents.append(
+            Document(
+                page_content=(
+                    f"ARCHIVO DE INFRAESTRUCTURA: {file_path}\n"
+                    f"LINEAS: {start_line}-{end_line} de {total_lines}\n\n"
+                    f"CONTENIDO CON NUMERO DE LINEA:\n{numbered_content}"
+                ),
+                metadata={
+                    "source": file_path,
+                    "type": "infra",
+                    "filename": os.path.basename(file_path),
+                    "start_line": start_line,
+                    "end_line": end_line,
+                    "total_lines": total_lines,
+                    "chunk": chunk_number,
+                },
+            )
+        )
+
+    return documents
 
 
 def load_all_infra(paths):
@@ -76,7 +107,7 @@ def load_all_infra(paths):
 
         if os.path.isfile(path):
             if _is_infra_file(path):
-                documents.append(load_infra_file(path))
+                documents.extend(load_infra_file(path))
                 print(f"[OK] Cargado Infra: {path}")
             continue
 
@@ -85,7 +116,7 @@ def load_all_infra(paths):
                 file_path = os.path.join(root, file)
                 if _is_infra_file(file_path):
                     try:
-                        documents.append(load_infra_file(file_path))
+                        documents.extend(load_infra_file(file_path))
                         print(f"[OK] Cargado Infra: {file_path}")
                     except Exception as e:
                         print(f"[ERROR] Error cargando {file_path}: {e}")

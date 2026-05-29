@@ -15,10 +15,7 @@ services:
       MERMAID_DIR: /app/data/mermaid
       REPOS_DIR: /app/data/repos
       LOCAL_REPOS: /app/data/repos/banco,/app/data/repos/inventario,/app/data/repos/tareas,/app/data/repos/contactos,/app/data/repos/tienda
-      OLLAMA_HOST: http://host.docker.internal:11434
     volumes:
       - ./data:/app/data
       - ./vectordb:/app/vectordb
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     restart: unless-stopped

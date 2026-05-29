@@ -3,7 +3,6 @@ import re
 
 import requests
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 EXTENSIONES_VALIDAS = [
@@ -21,50 +20,63 @@ EXTENSIONES_VALIDAS = [
 ]
 
 # Text splitter para código
-CODE_SPLITTER = RecursiveCharacterTextSplitter(
-    chunk_size=1500,
-    chunk_overlap=200,
-    separators=["\n\n", "\n", " ", ""]
-)
+CODE_CHUNK_LINES = 80
+CODE_CHUNK_OVERLAP = 10
 
 
-def _line_numbered_content(content):
-    lines = content.splitlines()
-    numbered_lines = [f"{idx}: {line}" for idx, line in enumerate(lines, 1)]
-    return "\n".join(numbered_lines), len(lines)
+def _line_chunks(lines, chunk_size=CODE_CHUNK_LINES, overlap=CODE_CHUNK_OVERLAP):
+    if not lines:
+        yield 1, 1, []
+        return
+
+    start = 0
+    total = len(lines)
+
+    while start < total:
+        end = min(start + chunk_size, total)
+        yield start + 1, end, lines[start:end]
+
+        if end == total:
+            break
+        start = max(end - overlap, start + 1)
 
 
 def _build_code_document(content, source, filename, filepath, extra_metadata=None):
-    numbered_content, line_count = _line_numbered_content(content)
-    metadata = {
-        "source": source,
-        "type": "code",
-        "filename": filename,
-        "start_line": 1,
-        "end_line": line_count,
-    }
+    lines = content.splitlines()
+    line_count = len(lines)
+    documents = []
 
-    if extra_metadata:
-        metadata.update(extra_metadata)
+    for chunk_number, (start_line, end_line, chunk_lines) in enumerate(_line_chunks(lines), 1):
+        metadata = {
+            "source": source,
+            "type": "code",
+            "filename": filename,
+            "start_line": start_line,
+            "end_line": end_line,
+            "total_lines": line_count,
+            "chunk": chunk_number,
+        }
 
-    repo = metadata.get("repo")
-    repo_line = f"REPO: {repo}\n" if repo else ""
-    file_context = (
-        f"ARCHIVO: {filename}\n"
-        f"RUTA: {filepath}\n"
-        f"{repo_line}"
-        f"LINEAS: 1-{line_count}\n\n"
-        f"CODIGO CON NUMERO DE LINEA:\n{numbered_content}"
-    )
+        if extra_metadata:
+            metadata.update(extra_metadata)
 
-    # Split large code files into chunks
-    doc = Document(page_content=file_context, metadata=metadata)
-    chunks = CODE_SPLITTER.split_documents([doc])
-    
-    if not chunks:
-        chunks = [doc]
-    
-    return chunks
+        repo = metadata.get("repo")
+        repo_line = f"REPO: {repo}\n" if repo else ""
+        numbered_content = "\n".join(
+            f"{line_number}: {line}"
+            for line_number, line in enumerate(chunk_lines, start_line)
+        )
+        file_context = (
+            f"ARCHIVO: {filename}\n"
+            f"RUTA: {filepath}\n"
+            f"{repo_line}"
+            f"LINEAS: {start_line}-{end_line} de {line_count}\n\n"
+            f"CODIGO CON NUMERO DE LINEA:\n{numbered_content}"
+        )
+
+        documents.append(Document(page_content=file_context, metadata=metadata))
+
+    return documents
 
 
 def load_github_remote_repo(repo_url):

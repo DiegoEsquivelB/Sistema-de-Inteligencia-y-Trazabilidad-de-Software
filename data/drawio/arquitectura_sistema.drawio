@@ -18,7 +18,7 @@
           <mxGeometry x="300" y="150" width="200" height="60" as="geometry" />
         </mxCell>
         
-        <mxCell id="5" value="Ollama (LLM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FADBD8;" vertex="1" parent="1">
+        <mxCell id="5" value="Groq (LLM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FADBD8;" vertex="1" parent="1">
           <mxGeometry x="550" y="150" width="200" height="60" as="geometry" />
         </mxCell>
         

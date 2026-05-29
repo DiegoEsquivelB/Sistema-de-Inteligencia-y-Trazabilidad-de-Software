@@ -6,8 +6,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-LLM_MODEL = os.getenv("LLM_MODEL", "mistral")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
+LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.1-8b-instant")
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0"))
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 VECTORDB_DIR = os.getenv("VECTORDB_DIR", "vectordb")
 
 DATA_DIR = os.getenv("DATA_DIR", "data")

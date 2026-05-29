@@ -44,7 +44,7 @@
         └────────────┬────────────────────┘
                      │
         ┌────────────▼───────────────────────┐
-        │   LLM AUGMENTATION (Ollama)       │
+        │   LLM AUGMENTATION (Groq)       │
         │ ─────────────────────────────────  │
         │ • Prompt Construction             │
         │ • Context Injection               │
@@ -117,8 +117,8 @@ Documento Original
 ┌─────────────────────────────┐
 │   EMBEDDINGS                │
 │ ─────────────────────────── │
-│ • Model: nomic-embed-text   │
-│ • Dimensión: 768            │
+│ • Model: all-MiniLM-L6-v2   │
+│ • Dimensión: 384            │
 │ • Tipo: Dense vectors       │
 └─────────────────────────────┘
         │
@@ -184,9 +184,9 @@ Asistente: respuesta anterior
 
 ## 4️⃣ JUSTIFICACIÓN DE TECNOLOGÍAS
 
-### ¿Por qué Ollama? (Local vs Cloud)
+### ¿Por qué Groq? (Cloud LLM)
 
-| Aspecto | Ollama (Local) | OpenAI (Cloud) | Groq |
+| Aspecto | Groq | OpenAI (Cloud) | Local LLM |
 |--------|----------------|-----------------|------|
 | **Costo** | $0 | $0.01-0.03/K tokens | $0 |
 | **Privacidad** | ✅ Completa | ❌ Datos en cloud | ✅ Rápido |
@@ -195,7 +195,7 @@ Asistente: respuesta anterior
 | **Offline** | ✅ Sí | ❌ No | ❌ No |
 | **Hardware** | CPU OK | N/A | N/A |
 
-**Decisión:** Ollama + opción cloud = máxima flexibilidad
+**Decisión:** Groq para generación y Hugging Face local para embeddings.
 
 ### ¿Por qué ChromaDB? (Vector Database)
 

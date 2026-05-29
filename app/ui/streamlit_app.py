@@ -317,20 +317,51 @@ if "chat_history" not in st.session_state:
 def format_source_name(metadata):
     source_name = metadata.get("source", "Fuente desconocida")
     details = []
+    source_type = metadata.get("type")
 
-    if metadata.get("type") == "code":
+    if source_type in {"code", "infra", "markdown"}:
         start_line = metadata.get("start_line")
         end_line = metadata.get("end_line")
         if start_line and end_line:
             details.append(f"lineas {start_line}-{end_line}")
 
-    if metadata.get("type") == "excel":
+    if source_type == "excel":
         sheet_name = metadata.get("sheet_name")
         excel_row = metadata.get("excel_row")
         if sheet_name:
             details.append(f"hoja {sheet_name}")
         if excel_row:
             details.append(f"fila {excel_row}")
+
+    if source_type == "pdf":
+        page_number = metadata.get("page_number")
+        if page_number:
+            details.append(f"pagina {page_number}")
+
+    if source_type == "mermaid":
+        diagram_type = metadata.get("diagram_type")
+        diagram_number = metadata.get("diagram_number")
+        start_line = metadata.get("start_line")
+        end_line = metadata.get("end_line")
+        if diagram_type:
+            details.append(f"tipo {diagram_type}")
+        if diagram_number:
+            details.append(f"diagrama #{diagram_number}")
+        if start_line and end_line:
+            details.append(f"lineas {start_line}-{end_line}")
+
+    if source_type == "drawio":
+        diagram_name = metadata.get("diagram_name")
+        if diagram_name:
+            details.append(f"diagrama {diagram_name}")
+
+    if source_type == "structured":
+        data_format = metadata.get("format")
+        data_row = metadata.get("data_row")
+        if data_format:
+            details.append(f"formato {data_format}")
+        if data_row:
+            details.append(f"fila {data_row}")
 
     if details:
         return f"{source_name} ({', '.join(details)})"

@@ -26,7 +26,8 @@ El sistema prioriza la informacion indexada localmente y cita las fuentes utiliz
 - Streamlit para la interfaz de usuario
 - LangChain para orquestacion RAG
 - ChromaDB como base vectorial local
-- Ollama como motor LLM local
+- Groq como proveedor del modelo LLM
+- Hugging Face Sentence Transformers para embeddings locales
 - openpyxl y pandas para archivos Excel
 - pypdf para documentos PDF
 - XML parser para diagramas Draw.io
@@ -49,6 +50,7 @@ Proyecto FINAL IA/
       structured_ingest.py
     rag/
       build_index.py
+      embeddings.py
       query_engine.py
       vector_store.py
     ui/
@@ -88,24 +90,13 @@ El sistema indexa los siguientes tipos de artefactos:
 
 Instalar Python 3.10 o superior.
 
-Instalar Ollama desde:
+Crear una API key de Groq desde:
 
 ```text
-https://ollama.com/
+https://console.groq.com/
 ```
 
-Descargar los modelos requeridos:
-
-```bash
-ollama pull mistral
-ollama pull nomic-embed-text
-```
-
-Verificar que Ollama este ejecutandose:
-
-```bash
-ollama list
-```
+La primera vez que se construye el indice, el modelo de embeddings de Hugging Face se descarga automaticamente.
 
 ## Instalacion
 
@@ -128,8 +119,10 @@ pip install -r requirements.txt
 Ejemplo de configuracion esperada:
 
 ```env
-LLM_MODEL=mistral
-EMBEDDING_MODEL=nomic-embed-text
+GROQ_API_KEY=tu_groq_api_key
+LLM_MODEL=llama-3.1-8b-instant
+LLM_TEMPERATURE=0
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 VECTORDB_DIR=vectordb
 DATA_DIR=data
 PDF_DIR=data/pdf
@@ -146,7 +139,7 @@ REMOTE_REPOS=DiegoEsquivelB/ReplicacionTuring
 Ejecutar la interfaz web:
 
 ```bash
-streamlit run app/ui/streamlit_app.py
+python -m streamlit run app/ui/streamlit_app.py
 ```
 
 Tambien se puede ejecutar el modo consola:
@@ -155,7 +148,7 @@ Tambien se puede ejecutar el modo consola:
 python main.py
 ```
 
-Al iniciar, el sistema construye o carga el indice vectorial con los documentos disponibles.
+Al iniciar, el sistema construye o carga el indice vectorial con los documentos disponibles. Si es la primera ejecucion con el modelo de embeddings actual, la descarga inicial puede tardar unos minutos.
 
 ## Reconstruccion del Indice
 
@@ -225,7 +218,7 @@ Ejecutar:
 python test_casos_uso.py
 ```
 
-Nota: para que las pruebas funcionen correctamente, Ollama debe estar activo y los modelos deben estar descargados.
+Nota: para que las pruebas funcionen correctamente, `GROQ_API_KEY` debe estar configurada y el indice debe estar construido con el modelo de embeddings actual.
 
 ## Citas de Fuentes
 
@@ -268,4 +261,5 @@ http://localhost:8501
 - La calidad de las respuestas depende de la calidad de los documentos indexados.
 - Si se agregan nuevos archivos, se debe reconstruir el indice.
 - Las respuestas deben considerarse validas solamente cuando citan fuentes existentes.
-- El sistema requiere que Ollama este instalado y ejecutandose para usar los modelos locales.
+- Groq requiere conexion a internet y una API key valida para generar respuestas.
+- Los embeddings se ejecutan localmente con Hugging Face Sentence Transformers.

@@ -9,6 +9,15 @@ def load_pdf(pdf_path):
 
     documents = loader.load()
 
+    for document in documents:
+        page = document.metadata.get("page")
+        document.metadata.update({
+            "type": "pdf",
+            "source": pdf_path,
+            "page_number": page + 1 if isinstance(page, int) else None,
+            "filename": os.path.basename(pdf_path),
+        })
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
         chunk_overlap=200

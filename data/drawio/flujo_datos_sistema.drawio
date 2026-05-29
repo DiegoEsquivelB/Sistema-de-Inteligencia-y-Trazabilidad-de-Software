@@ -19,7 +19,7 @@
         <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0E6FF;" value="5. Prompts + Contexto" vertex="1">
           <mxGeometry height="60" width="150" x="50" y="150" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6F0;" value="6. Ollama (LLM)" vertex="1">
+        <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6F0;" value="6. Groq (LLM)" vertex="1">
           <mxGeometry height="60" width="150" x="250" y="150" as="geometry" />
         </mxCell>
         <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F0FF;" value="7. Generar Respuesta" vertex="1">

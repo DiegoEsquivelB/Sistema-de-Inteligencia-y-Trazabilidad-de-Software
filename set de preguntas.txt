@@ -1,0 +1,146 @@
+SET DE PREGUNTAS PARA VALIDACION DEL SISTEMA RAG
+
+Objetivo:
+Probar que el sistema responda usando documentos indexados, cite fuentes y combine informacion de PDF, Excel, diagramas, codigo, repositorios e infraestructura.
+
+
+1. PREGUNTAS SOBRE PDF
+
+1. Que conceptos principales se explican en el documento PDF de alimentacion?
+2. Resume el contenido del PDF de alimentacion en 5 puntos.
+3. Que informacion menciona el PDF sobre alimentacion saludable?
+4. Que juegos tradicionales infantiles se describen en el PDF?
+5. Cuales son las reglas o caracteristicas de los juegos infantiles tradicionales?
+6. Que diferencias hay entre los temas tratados en los PDFs disponibles?
+7. En que pagina se menciona el tema principal del documento de alimentacion?
+8. Que fuente PDF habla sobre juegos infantiles tradicionales?
+
+
+2. PREGUNTAS SOBRE EXCEL
+
+1. Que hojas contiene el archivo Excel de productos?
+2. Que producto tiene el precio mas alto?
+3. Cual es el producto con menor stock segun el Excel de inventario?
+4. Que proveedores aparecen en el archivo de inventario?
+5. Cuales son las categorias de productos registradas?
+6. Que informacion hay en la fila 2 de la hoja Productos?
+7. Que campos estan definidos en el diccionario de datos?
+8. Que tipo de dato tiene el campo saldo en el diccionario?
+9. Que empleados aparecen en el Excel de contactos?
+10. Que tareas aparecen con prioridad alta en el Excel de tareas?
+11. Que configuraciones aparecen en el archivo configuracion_sistema.xlsx?
+12. Cual es el producto mas caro y en que fila aparece?
+
+
+3. PREGUNTAS SOBRE DRAW.IO
+
+1. Que componentes aparecen en el diagrama de arquitectura?
+2. Cual es la estructura general del sistema segun el diagrama?
+3. Que componente representa el frontend?
+4. Que componente representa el backend?
+5. Que relacion hay entre Backend RAG y Vector Store?
+6. Que proveedor LLM aparece en el diagrama de arquitectura?
+7. Que elementos aparecen en el flujo de datos del sistema?
+8. Explica el diagrama Draw.io como si fuera para una presentacion.
+9. Que dependencias muestra el diagrama entre componentes?
+10. Como se conecta la pregunta del usuario con la generacion de respuesta en el flujo de datos?
+
+
+4. PREGUNTAS SOBRE MERMAID
+
+1. Que pasos muestra el flujo de procesamiento Mermaid?
+2. Que participante responde al RAGEngine en el diagrama de secuencia?
+3. Que clases aparecen en el diagrama de clases Mermaid?
+4. Que estados aparecen en el diagrama de estados?
+5. Como cambia el sistema desde Procesando hasta Respondiendo?
+6. Que fuentes de datos se muestran en el diagrama de distribucion?
+7. Que relacion hay entre la interfaz de usuario, el RAGEngine y el LLM?
+8. Que diagrama Mermaid explica mejor el ciclo de una pregunta?
+
+
+5. PREGUNTAS SOBRE CODIGO LOCAL
+
+1. Que clases existen en el repositorio local?
+2. Que funciones tiene el archivo cuentas.py?
+3. Donde se usa el campo saldo en el codigo?
+4. Que archivos manejan usuarios?
+5. Que funciones modifican productos?
+6. Que hace la clase Almacen?
+7. Que archivos importan o usan tareas.py?
+8. Que logica de negocio aparece en el modulo banco?
+9. Cual seria el impacto de cambiar la estructura de usuario?
+10. Que archivos estan relacionados con transacciones?
+11. Que hace el archivo carrito.py?
+12. Que relacion hay entre articulo.py y carrito.py?
+
+
+6. PREGUNTAS SOBRE REPOSITORIO REMOTO
+
+1. Cuales son los controllers principales del repositorio remoto?
+2. Que funciones tiene ReportesController segun el codigo de API Canches?
+3. Que endpoints tiene ProductosController?
+4. Que metodos contiene AuthController?
+5. Que rutas expone SolicitudesCompraController?
+6. Que hace OrdenesCompraController?
+7. Que modelos usa PedidosController?
+8. Que controller maneja proveedores?
+9. Que endpoints usan HttpGet?
+10. Que endpoints usan HttpPost?
+11. Que archivos del repo remoto contienen logica de compras?
+12. Que campos usa ReportesController para calcular inventario?
+
+
+7. PREGUNTAS SOBRE INFRAESTRUCTURA
+
+1. Que servicios define docker-compose.yaml?
+2. Que puerto expone la aplicacion?
+3. Que variables de entorno se configuran en docker-compose.yaml?
+4. Que imagen usa el deployment de Kubernetes?
+5. Que variables de entorno define k8s/deployment.yaml?
+6. Como se configura GROQ_API_KEY en Kubernetes?
+7. Que volumenes se montan en el deployment?
+8. Que servicio de Kubernetes expone la aplicacion?
+9. Que archivos de infraestructura tiene el proyecto?
+10. Como se podria ejecutar el sistema con Docker Compose?
+
+
+8. PREGUNTAS SOBRE ARQUITECTURA RAG
+
+1. Que orquestador RAG usa el sistema?
+2. Que base vectorial usa el sistema?
+3. Que proveedor LLM usa el sistema actualmente?
+4. Que modelo de embeddings usa el sistema?
+5. Como se construye el indice vectorial?
+6. Que tipos de documentos indexa el sistema?
+7. Como cita fuentes el sistema en las respuestas?
+8. Que funcion recupera documentos relevantes?
+9. Que funcion genera la respuesta final del asistente?
+10. Que pasa si no se encuentran documentos relevantes?
+
+
+9. PREGUNTAS INTEGRADORAS
+
+1. Cual es la arquitectura general del sistema y que fuentes la respaldan?
+2. Como se relacionan los diagramas con el codigo del sistema?
+3. Que informacion se puede obtener combinando Excel y codigo local?
+4. En que archivos de codigo se usa informacion relacionada con productos?
+5. Cual seria el impacto de cambiar la tabla de transacciones?
+6. Que fuentes deberia revisar si cambia el modelo de usuario?
+7. Como se conecta la interfaz Streamlit con el motor RAG?
+8. Que documentos explican mejor el funcionamiento completo del proyecto?
+9. Que evidencia existe de que el sistema usa LangChain?
+10. Que evidencia existe de que el sistema usa Groq como proveedor LLM?
+
+
+10. PREGUNTAS DE CONTROL DE CALIDAD
+
+1. Responde solo con informacion de las fuentes: que producto tiene el precio mas alto?
+2. Cita la fuente exacta: que tipo de dato tiene el campo saldo?
+3. Indica archivo y lineas: donde se define la clase Cuenta?
+4. Indica hoja y fila: que informacion hay sobre Laptop Dell?
+5. Indica el diagrama: donde aparece Groq como LLM?
+6. Si no hay informacion suficiente, dilo claramente: que cliente compro mas productos en 2026?
+7. Compara dos fuentes: que diferencias hay entre el diagrama de arquitectura y el flujo de datos?
+8. Usa el historial: y cual es su proveedor?
+9. No inventes funciones: que metodos reales tiene ProductosController?
+10. Verifica el maximo numerico: cual producto tiene el precio mas alto y cual es su precio?
